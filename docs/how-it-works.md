@@ -8,7 +8,7 @@ Each stage is a separate module that reads and writes one SQLite database, so an
 
 - **Greenhouse, Lever, Ashby**: public JSON APIs, one company board at a time (`ats_companies`).
 - **Naukri, LinkedIn**: read from the rendered page in your logged-in Chrome, with deliberate pauses.
-- **Apify**: hosted scrapers for LinkedIn, Naukri and Glassdoor. No login, paid per result.
+- **Apify**: hosted scrapers for LinkedIn, Naukri, Glassdoor and Indeed. No login, paid per result.
 
 Postings are filtered by role substring, seniority and `max_years_required`, scored (earlier cities rank higher) and de-duplicated.
 
