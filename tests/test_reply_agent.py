@@ -10,6 +10,7 @@ from agents.reply_agent import (
     record_replies,
     replied_after,
 )
+from agents.tracker_agent import load_outreach
 from database.db import get_connection, init_db
 
 SENT_AT = "2026-11-10T09:00:00+00:00"
@@ -107,3 +108,9 @@ class TestRecording:
         sent_contact("rahul@acme.test")
         mailbox = FakeMailbox("rahul@acme.test")
         assert find_replies(mailbox, awaiting_reply(self.NOW))
+
+    def test_the_tracker_shows_who_replied(self):
+        contact_id = sent_contact()
+        record_replies({contact_id: SENT_AT})
+        with get_connection() as conn:
+            assert load_outreach(conn)[0][4] == "replied"
