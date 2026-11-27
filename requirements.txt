@@ -1,0 +1,11 @@
+playwright
+pypdf
+python-dotenv
+pyyaml
+anthropic
+requests
+beautifulsoup4
+pydantic
+pytest
+openpyxl
+dnspython
