@@ -46,6 +46,7 @@ MAX_CONCURRENT_QUERIES = 6
 LINKEDIN_ACTOR = "curious_coder~linkedin-jobs-scraper"
 NAUKRI_ACTOR = "valig~naukri-jobs-scraper"
 GLASSDOOR_ACTOR = "valig~glassdoor-jobs-scraper"
+INDEED_ACTOR = "valig~indeed-jobs-scraper"
 
 
 def _run_actor(session: requests.Session, actor: str, api_token: str, run_input: dict) -> list[dict]:
@@ -301,6 +302,92 @@ class ApifyGlassdoorSource(JobSource):
                         url=url,
                         location=location_info.get("name", "") or "",
                         description=strip_html(item.get("description", "")),
+                        salary_range=salary_range,
+                    )
+                )
+            logger.info(
+                "%s: %r in %r -> %d postings", self.name, role, location, len(items)
+            )
+        return postings
+
+
+class ApifyIndeedSource(JobSource):
+    """
+    Indeed postings via Apify's hosted scraper - no login required.
+
+    Like Glassdoor, the stored `url` is the board's listing page rather than an
+    application form, so these are for manual follow-up.
+    """
+
+    name = "apify_indeed"
+
+    def __init__(
+        self,
+        api_token: str,
+        roles: list[str],
+        locations: list[str],
+        limit_per_query: int = 25,
+        session: requests.Session | None = None,
+        country: str = "in",
+    ) -> None:
+        super().__init__(session)
+        self.api_token = api_token
+        self.roles = roles
+        self.locations = locations
+        self.limit_per_query = limit_per_query
+        self.country = country
+
+    def fetch(self) -> list[JobPosting]:
+        if not self.api_token:
+            logger.info("%s: no Apify API token configured, skipping", self.name)
+            return []
+
+        queries = [
+            (
+                role, location,
+                {
+                    "country": self.country,
+                    "title": role,
+                    "location": location,
+                    "limit": self.limit_per_query,
+                    "datePosted": "7",
+                },
+            )
+            for role in self.roles
+            for location in self.locations
+        ]
+
+        postings: list[JobPosting] = []
+        for role, location, items in _run_queries(self.session, INDEED_ACTOR, self.api_token, queries):
+            for item in items:
+                external_id = str(item.get("key") or item.get("url") or "")
+                url = item.get("url") or ""
+                if not external_id or not url or item.get("expired"):
+                    continue
+                place = item.get("location") or {}
+                pay = item.get("baseSalary") or {}
+                salary_range = ""
+                if pay.get("min") or pay.get("max"):
+                    salary_range = (
+                        f"{pay.get('min') or ''}-{pay.get('max') or ''} "
+                        f"{pay.get('currencyCode') or ''}"
+                    ).strip()
+                    if pay.get("unitOfWork"):
+                        salary_range += f" per {pay['unitOfWork'].lower()}"
+                description = item.get("description") or {}
+                postings.append(
+                    JobPosting(
+                        source=self.name,
+                        external_id=external_id,
+                        title=item.get("title", ""),
+                        company=(item.get("employer") or {}).get("name", "") or "",
+                        url=url,
+                        location=", ".join(
+                            part for part in (place.get("city"), place.get("countryName")) if part
+                        ),
+                        description=strip_html(
+                            description.get("html") or description.get("text") or ""
+                        ),
                         salary_range=salary_range,
                     )
                 )
