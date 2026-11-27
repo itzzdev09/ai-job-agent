@@ -149,7 +149,7 @@ Applications cannot be withdrawn and emails cannot be unsent. Read [docs/respons
 python -m agents.run_all --help
 ```
 
-Stages: `resume`, `discover`, `apply`, `posts`, `contacts`, `hygiene`, `draft`, `send`. Flags: `--only`, `--no-browser`, `--no-send`, `--apply-limit`, `--draft-limit`, `--contact-limit`, `--yes`.
+Stages: `resume`, `discover`, `apply`, `posts`, `contacts`, `hygiene`, `followup`, `draft`, `send`. Flags: `--only`, `--no-browser`, `--no-send`, `--apply-limit`, `--draft-limit`, `--contact-limit`, `--yes`.
 
 ### Single stages
 
@@ -166,6 +166,8 @@ Stages: `resume`, `discover`, `apply`, `posts`, `contacts`, `hygiene`, `draft`, 
 | Find people on LinkedIn | `python -m agents.recruiter_linkedin --company "Acme"` |
 | Draft, review, send | `python -m agents.outreach_agent`, then `--list`, then `--send` |
 | Read bounces | `python -m agents.inbox_agent` |
+| Check for replies | `python -m agents.reply_agent` |
+| Check replies, draft follow-ups | `python -m agents.followup_agent` |
 | Clean the contact list | `python -m agents.list_hygiene` |
 | Sending allowance | `python -m agents.campaign` |
 | Export / sync tracker | `python -m agents.tracker_agent` / `--sync` |
