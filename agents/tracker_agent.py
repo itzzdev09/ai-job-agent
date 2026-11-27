@@ -166,7 +166,9 @@ def load_outreach(conn: sqlite3.Connection) -> list[tuple]:
     query = """
         SELECT o.company,
                COALESCE(c.email, c.profile_url, '') AS recipient,
-               o.channel, o.subject, o.status, o.sender,
+               o.channel, o.subject,
+               CASE WHEN o.replied_at IS NULL THEN o.status ELSE 'replied' END AS status,
+               o.sender,
                COALESCE(o.sent_at, '') AS sent_at,
                COALESCE(o.error, '') AS error,
                c.source, c.confidence
@@ -203,6 +205,7 @@ def _write_outreach(workbook, rows: list[tuple]) -> None:
     body = Font(name=FONT, size=10)
     failed_fill = PatternFill("solid", fgColor="F8CBAD")   # a bounce needs to shout
     sent_fill = PatternFill("solid", fgColor="E2EFDA")
+    replied_fill = PatternFill("solid", fgColor="BDD7EE")
 
     for row_index, row in enumerate(rows, start=2):
         for col_index, value in enumerate(row, start=1):
@@ -213,7 +216,7 @@ def _write_outreach(workbook, rows: list[tuple]) -> None:
                 cell.number_format = "0.00"
 
         status = str(row[4]).lower()
-        fill = failed_fill if status == "failed" else sent_fill if status == "sent" else None
+        fill = {"failed": failed_fill, "sent": sent_fill, "replied": replied_fill}.get(status)
         if fill is not None:
             for col_index in range(1, len(headers) + 1):
                 sheet.cell(row=row_index, column=col_index).fill = fill
@@ -227,6 +230,10 @@ def _write_outreach(workbook, rows: list[tuple]) -> None:
     sheet.cell(
         row=note + 1, column=1,
         value="Refresh failures with:  python -m agents.inbox_agent",
+    ).font = Font(name=FONT, size=10, italic=True)
+    sheet.cell(
+        row=note + 2, column=1,
+        value="Blue rows answered. Refresh with:  python -m agents.reply_agent",
     ).font = Font(name=FONT, size=10, italic=True)
 
 
