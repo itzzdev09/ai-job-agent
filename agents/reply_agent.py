@@ -135,7 +135,7 @@ def check(settings: Settings | None = None) -> int:
     """Look for new replies and record them. Returns how many contacts answered."""
     settings = settings or get_settings()
     if not settings.email_smtp_user or not settings.email_smtp_password:
-        raise SystemExit(
+        raise RuntimeError(
             "EMAIL_SMTP_USER / EMAIL_SMTP_PASSWORD are not set in .env - cannot "
             "check for replies."
         )

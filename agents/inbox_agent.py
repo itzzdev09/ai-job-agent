@@ -164,7 +164,7 @@ def fetch_bounces(settings: Settings | None = None, days: int = 14) -> list[Boun
     """
     settings = settings or get_settings()
     if not settings.email_smtp_user or not settings.email_smtp_password:
-        raise SystemExit(
+        raise RuntimeError(
             "EMAIL_SMTP_USER / EMAIL_SMTP_PASSWORD are not set in .env - cannot "
             "check for bounces."
         )
