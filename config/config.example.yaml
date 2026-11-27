@@ -1,0 +1,344 @@
+# Application settings. Copy this file to config/config.yaml and edit the copy.
+# config.yaml is gitignored because it holds your details. Secrets (API keys,
+# email password) go in .env instead - never here.
+
+app:
+  name: "AI Job Agent"
+  # false = application forms are filled and left open for you to check and
+  # submit. true = ATS / company-site forms submit unattended.
+  auto_submit: false
+  # false = LinkedIn Easy Apply stops at the review step. LinkedIn's terms
+  # prohibit automated submission and can restrict your account. Leave it off
+  # unless you accept that risk.
+  linkedin_auto_submit: false
+  timezone: "Asia/Kolkata"
+
+paths:
+  database: "database/job_agent.db"
+  downloads: "downloads"
+  output: "output"
+  logs: "logs"
+  resume_source: "resumes/main.tex"   # start from examples/resume.tex
+  # PDF re-uploaded to your Naukri profile by the "resume" stage. Blank =
+  # newest PDF in resumes/ named after applicant.full_name.
+  naukri_profile_resume: ""
+
+browser:
+  chrome_debug_port: 9222              # Playwright attaches here
+  user_data_dir: "chrome-automation-profile"  # separate from your everyday Chrome
+  headless: false
+
+  # Pacing for LinkedIn/Naukri reads. This is rate limiting, not evasion.
+  navigation_delay_seconds: 6.0
+  navigation_jitter_seconds: 3.0
+  between_queries_seconds: 25.0
+  scroll_rounds: 2
+
+# How the agents reach Claude. An API key is optional.
+#   auto   - Claude CLI if installed (uses your Claude subscription), else the
+#            API key, else manual mode. Recommended.
+#   cli    - force the CLI:  npm install -g @anthropic-ai/claude-code
+#   api    - force the API (needs ANTHROPIC_API_KEY in .env, metered)
+#   manual - write a prompt for you to paste into Claude yourself
+llm:
+  backend: "auto"
+  model: "claude-sonnet-5"    # api backend only
+  max_tokens: 16000
+
+resume:
+  max_pages: 1                # a tailored resume longer than this is rejected
+
+daily_goals:
+  outreach: 20                 # cold emails per day. Start lower.
+  applications: 10             # direct applications per day, per route
+  warn_below: 15
+  outreach_hard_ceiling: 40    # never exceed - protects your sender reputation
+  min_seconds_between_emails: 90
+
+# Typed into application forms. REPLACE EVERY VALUE. No passwords or ID numbers.
+applicant:
+  full_name: "Alex Sample"
+  email: "alex.sample@example.com"
+  phone: "+91 9000012345"
+  location: "Bangalore, India"
+  linkedin: "https://linkedin.com/in/alex-sample"
+  github: "https://github.com/alex-sample"
+  portfolio: "https://alexsample.example"
+  work_authorization: "Authorized to work in India"
+  requires_sponsorship: false
+  notice_period: "Immediate"
+
+  # Questions the agent must never fill, whatever `answers` would match.
+  # Protected characteristics, consent and "why us" essays are yours to answer.
+  never_answer:
+    - "lesbian"
+    - "sexual orientation"
+    - "i identify as"
+    - "transgender"
+    - "caste"
+    - "religion"
+    - "marital status"
+    - "nature of disability"
+    - "if yes,"
+    - "sponsorship"
+    - "consent"
+    - "background verification"
+    - "what makes you"
+    - "why do you want"
+    - "cover letter"
+
+  # Stock answers, matched as a case-insensitive substring of the question.
+  # First match wins, so put specific patterns first. Everything here must be
+  # TRUE FOR YOU: delete or correct each entry. Unmatched questions are left
+  # blank and reported, never invented.
+  answers:
+    - match: "gender"
+      value: "Male"
+    - match: "disability"
+      value: "No"
+    - match: "veteran"
+      value: "No"
+    - match: "country phone code"
+      value: "India (+91)"
+    - match: "country"
+      value: "India"
+    - match: "linkedin profile"
+      value: "https://linkedin.com/in/alex-sample"
+    - match: "years of experience"
+      value: "0"
+    - match: "current ctc"
+      value: "0"
+    - match: "expected ctc"
+      value: "5"          # LPA
+    - match: "notice period"
+      value: "Immediate"
+    - match: "how soon can you join"
+      value: "Immediate"
+    - match: "english"
+      value: "Yes"
+    - match: "highest degree"
+      value: "Master of Computer Applications"
+    - match: "current location"
+      value: "Bangalore, India"
+    - match: "relocate"
+      value: "Yes"
+    - match: "rotational shift"
+      value: "Yes"
+    - match: "week offs"
+      value: "Yes"
+    - match: "5 days working"
+      value: "Yes"
+    - match: "wfo"
+      value: "Yes"
+    - match: "work from office"
+      value: "Yes"
+    - match: "work from home"
+      value: "Yes"
+    - match: "how did you hear about us"
+      value: "LinkedIn"
+    - match: "previously employed by"
+      value: "No"
+    - match: "previously been employed"
+      value: "No"
+    - match: "family member working"
+      value: "No"
+    - match: "nism"
+      value: "No"
+
+  employment:
+    - company: "Northstar Analytics Pvt Ltd"
+      title: "Data Science Intern"
+      start_month: "January"
+      start_year: "2026"
+      end_month: "July"
+      end_year: "2026"
+      current: false
+
+  education:
+    - school: "Example Institute of Technology"
+      degree: "Master's Degree"
+      discipline: "Computer Science"
+      start_year: "2024"
+      end_year: "2026"
+
+# Outbound email. Credentials live in .env (EMAIL_SMTP_USER / _PASSWORD).
+email:
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587              # STARTTLS
+  from_name: "Alex Sample"
+  reply_to: ""
+  attach_resume: true
+
+  # Optional second account that only sends a generic "is this address live"
+  # ping, never the job pitch. Disabled while its .env credentials are blank.
+  secondary:
+    smtp_host: "smtp.gmail.com"
+    smtp_port: 587
+    from_name: "Alex Sample"
+    reply_to: ""
+
+  # Contact sources that must pass a ping before receiving real outreach.
+  source_routing:
+    compiled_list: secondary
+    pattern: secondary
+
+# When outreach may send without asking. Leave off until you trust the drafts.
+outreach:
+  auto_send:
+    enabled: false
+    min_confidence: 0.85
+    allowed_sources: [social_post, job_description, company_site]
+    max_per_run: 10
+
+# Mailbox verification.
+#   none - DNS only
+#   smtp - RCPT TO probe; needs outbound port 25 (blocked by most home ISPs)
+#   api  - a verification service; key goes in .env as EMAIL_VERIFY_API_KEY
+verification:
+  backend: "none"
+  # endpoint: "https://api.example-verifier.com/v1/verify?email={email}&key={key}"
+  endpoint: ""
+  status_field: "status"        # dotted path, e.g. "data.result"
+  deliverable_values: [valid, deliverable, safe, ok]
+  undeliverable_values: [invalid, undeliverable, bounce, disposable]
+  catch_all_values: [catch_all, accept_all, unknown, risky, greylisted]
+  timeout: 20.0
+
+# Hiring-contact discovery. Only published addresses are used.
+recruiter:
+  respect_robots_txt: true
+  max_pages_per_company: 6
+  domain_tlds: [com, io, ai, in, co]
+  careers_paths:
+    - "/"
+    - "/careers"
+    - "/careers/contact"
+    - "/contact"
+    - "/contact-us"
+    - "/about"
+  # Role aliases guessed only when a company publishes no address at all.
+  generic_aliases: [careers, hr, jobs, recruiting, talent]
+  company_domains:
+    highradius: highradius.com
+    netradyne: netradyne.com
+    postman: postman.com
+    phonepe: phonepe.com
+    groww: groww.in
+    slice: sliceit.com
+    turing: turing.com
+    stripe: stripe.com
+    databricks: databricks.com
+    cloudflare: cloudflare.com
+    datadog: datadoghq.com
+    gitlab: gitlab.com
+    twilio: twilio.com
+    zeta: zeta.tech
+    meesho: meesho.com
+    mindtickle: mindtickle.com
+    porter: porter.in
+    tekion: tekion.com
+    navi: navi.com
+    atlan: atlan.com
+    skyflow: skyflow.com
+    notion: notion.so
+
+job_search:
+  # Matched as substrings against job titles. The seniority and experience
+  # filters prune what is out of reach, so cast wide.
+  roles:
+    - analyst
+    - engineer
+    - developer
+    - associate
+    - trainee
+    - executive
+    - consultant
+    - specialist
+    - coordinator
+    - data scientist
+    - data engineer
+    - machine learning
+    - business intelligence
+    - mis
+    - quality assurance
+    - quality analyst
+    - qa engineer
+    - test engineer
+    - software tester
+    - automation tester
+    - sdet
+    - technical support
+    - customer support
+    - customer success
+    - support
+    - people analytics
+    - human resources
+    - talent acquisition
+    - recruiter
+    - operations
+    - management trainee
+    - graduate trainee
+    - intern
+    - internship
+
+  # Ordered by preference - earlier entries score higher.
+  locations:
+    - Bangalore
+    - Hyderabad
+    - Pune
+    - Delhi
+    - Gurgaon
+    - Kolkata
+    - Remote
+
+  # LinkedIn/Naukri load one page per role x location, so keep this short.
+  browser_search:
+    enabled: true
+    max_results_per_query: 25
+    roles:
+      - data analyst
+      - business analyst
+      - software developer
+      - technical support
+    locations:
+      - Bangalore
+      - Hyderabad
+      - Remote
+
+  experience_level: "fresher"  # fresher | entry | mid | senior
+  max_years_required: 2
+  remote_preference: "any"     # any | remote | hybrid | onsite
+
+  sources:
+    - greenhouse          # public JSON APIs - no login
+    - lever
+    - ashby
+    - indeed              # no connector yet
+    - wellfound           # no connector yet
+    - naukri              # reads through your logged-in Chrome
+    # - linkedin          # same, slower
+    - apify_linkedin      # hosted, paid; skipped without APIFY_API_TOKEN
+    - apify_naukri
+    - apify_glassdoor
+
+  # Board tokens, e.g. boards.greenhouse.io/<token>. These APIs cannot search
+  # across companies, so add every company you care about.
+  ats_companies:
+    greenhouse:
+      - highradius
+      - netradyne
+      - postman
+      - phonepe
+      - groww
+      - slice
+      - turing
+    lever:
+      - zeta
+      - meesho
+      - mindtickle
+      - porter
+    ashby:
+      - tekion
+      - navi
+      - atlan
+      - skyflow
