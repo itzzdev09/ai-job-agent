@@ -12,9 +12,24 @@ In-Reply-To is the upgrade.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import argparse
+import email
+import imaplib
+from datetime import datetime, timedelta, timezone
 from email.message import Message
-from email.utils import parsedate_to_datetime
+from email.utils import parseaddr, parsedate_to_datetime
+
+from agents.inbox_agent import IMAP_HOST, IMAP_PORT
+from config.logger import get_logger
+from config.settings import Settings, get_settings
+from database.db import get_connection, init_db
+
+logger = get_logger(__name__)
+
+# How long after a send an answer is still looked for.
+REPLY_WINDOW_DAYS = 60
+
+_HEADERS = "(BODY.PEEK[HEADER.FIELDS (FROM DATE SUBJECT AUTO-SUBMITTED PRECEDENCE X-AUTOREPLY X-AUTORESPOND)])"
 
 # Subjects mail clients put on automatic answers that carry no marker header.
 _AUTO_SUBJECTS = ("automatic reply", "auto reply", "auto-reply", "autoreply", "out of office")
@@ -50,3 +65,54 @@ def replied_after(headers: Message, sent_at: str) -> str:
     if received < datetime.fromisoformat(sent_at):
         return ""
     return received.astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
+def awaiting_reply(now: datetime | None = None) -> dict[str, tuple[int, str]]:
+    """
+    {address: (contact_id, first_sent_at)} for everyone still silent.
+
+    Verification pings are left out: they ask the recipient not to answer.
+    """
+    now = now or datetime.now(timezone.utc)
+    since = (now - timedelta(days=REPLY_WINDOW_DAYS)).isoformat(timespec="seconds")
+    init_db()
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT c.id AS contact_id, LOWER(c.email) AS email, MIN(o.sent_at) AS sent_at
+              FROM outreach o JOIN contacts c ON c.id = o.contact_id
+             WHERE o.status = 'sent' AND o.kind != 'verification'
+               AND o.sent_at >= ? AND c.email IS NOT NULL
+               AND NOT EXISTS (SELECT 1 FROM outreach r
+                                WHERE r.contact_id = c.id AND r.replied_at IS NOT NULL)
+             GROUP BY c.id
+            """,
+            (since,),
+        ).fetchall()
+    return {row["email"]: (row["contact_id"], row["sent_at"]) for row in rows}
+
+
+def find_replies(mailbox, waiting: dict[str, tuple[int, str]]) -> dict[int, str]:
+    """{contact_id: replied_at} for each waiting address that has answered."""
+    found: dict[int, str] = {}
+    for address, (contact_id, sent_at) in waiting.items():
+        # The address goes inside a quoted IMAP string; refuse one that could close it.
+        if any(char in address for char in '"\\\r\n'):
+            continue
+        since = datetime.fromisoformat(sent_at).strftime("%d-%b-%Y")
+        typ, data = mailbox.search(None, f'(FROM "{address}" SINCE {since})')
+        if typ != "OK" or not data or not data[0]:
+            continue
+        for message_id in data[0].split():
+            typ, raw = mailbox.fetch(message_id, _HEADERS)
+            if typ != "OK" or not raw or not raw[0]:
+                continue
+            headers = email.message_from_bytes(raw[0][1])
+            # FROM is a substring search: "ann@x.com" also matches "joann@x.com".
+            if parseaddr(str(headers.get("From", "")))[1].lower() != address:
+                continue
+            replied_at = replied_after(headers, sent_at)
+            if replied_at:
+                found[contact_id] = replied_at
+                break
+    return found
