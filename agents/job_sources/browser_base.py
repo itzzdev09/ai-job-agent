@@ -225,6 +225,8 @@ class BrowserJobSource(JobSource):
         between = get_settings().browser.between_queries_seconds
         postings: list[JobPosting] = []
         queries = 0
+        searches = 0
+        cards_seen = 0
 
         with browser_page() as page:
             require_login(page, self.login_check)
@@ -258,10 +260,16 @@ class BrowserJobSource(JobSource):
 
                     scroll_to_load(page)
                     cards = self.extract_cards(page)[: self.max_results_per_query]
+                    searches += 1
+                    cards_seen += len(cards)
                     found = [p for p in (to_posting(card, self.name) for card in cards) if p]
                     postings.extend(found)
                     logger.info(
                         "%s: '%s' in %s -> %d posting(s)", self.name, role, location, len(found)
                     )
+
+        warning = layout_warning(searches, cards_seen, len(postings))
+        if warning:
+            logger.warning("%s: %s", self.name, warning)
 
         return postings
