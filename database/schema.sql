@@ -152,7 +152,10 @@ CREATE TABLE IF NOT EXISTS outreach (
     -- (sent_today, the campaign ramp, the bounce breaker) is computed per
     -- account from this column, so a risky tier's bounces cannot halt the
     -- account that never touched it.
-    sender TEXT NOT NULL DEFAULT 'primary'
+    sender TEXT NOT NULL DEFAULT 'primary',
+    -- When the recipient answered. Separate from `status` on purpose: a replied
+    -- message is still a sent one for quotas and the "already contacted" check.
+    replied_at TEXT
 );
 
 -- Free-text application-question answers, written once by a human (in a

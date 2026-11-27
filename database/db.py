@@ -31,6 +31,7 @@ def init_db() -> None:
         migrate_draft_attempts(conn)
         migrate_outreach_sender(conn)
         migrate_outreach_kind(conn)
+        migrate_outreach_replied(conn)
         migrate_jobs(conn)
 
 
@@ -212,6 +213,16 @@ def migrate_outreach_kind(conn: sqlite3.Connection) -> bool:
 
     conn.execute("ALTER TABLE outreach ADD COLUMN kind TEXT NOT NULL DEFAULT 'outreach'")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_outreach_kind ON outreach (kind)")
+    return True
+
+
+def migrate_outreach_replied(conn: sqlite3.Connection) -> bool:
+    """Add `outreach.replied_at`. Null reads as "no reply seen"."""
+    existing = {row["name"] for row in conn.execute("PRAGMA table_info(outreach)")}
+    if not existing or "replied_at" in existing:
+        return False
+
+    conn.execute("ALTER TABLE outreach ADD COLUMN replied_at TEXT")
     return True
 
 
