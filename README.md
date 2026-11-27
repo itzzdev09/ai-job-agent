@@ -265,11 +265,12 @@ Tests use the example config and resume, never yours. Compile tests need `pdflat
 
 ## Limitations
 
-- Indeed and Wellfound are listed as sources but have no connector yet.
-- Site layouts change; browser selectors for LinkedIn and Naukri will break from time to time.
+- Wellfound is listed as a source but has no connector yet.
+- Indeed works only through Apify (paid), with no automatic applying.
+- Site layouts change; browser selectors for LinkedIn and Naukri will break from time to time. A run that finds nothing logs a warning saying so.
 - CAPTCHAs, logins and account-creation screens stop the agent. It does not bypass them.
 - Defaults (cities, company boards, question wording) are India-focused.
-- No reply detection or follow-ups yet.
+- Reply detection matches only the exact address written to.
 
 ## Contributing
 
