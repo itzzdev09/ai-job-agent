@@ -15,6 +15,7 @@ from agents.job_sources.browser_base import (
     RawCard,
     clean_lines,
     is_blocked_page,
+    layout_warning,
     looks_like_location,
     parse_card,
     remote_type_of,
@@ -270,3 +271,19 @@ class TestKeptTabCap:
                 raise RuntimeError("gone")
 
         _trim_kept_tabs(Broken(), keep=8)  # must not raise
+
+
+# ---------- layout drift ----------
+
+@pytest.mark.parametrize(
+    "searches, cards, postings, expected",
+    [
+        (4, 0, 0, "no job cards"),
+        (4, 30, 0, "could not read"),
+        (4, 30, 12, ""),
+        (0, 0, 0, ""),
+    ],
+)
+def test_layout_warning(searches, cards, postings, expected):
+    message = layout_warning(searches, cards, postings)
+    assert expected in message if expected else message == ""
