@@ -1,0 +1,171 @@
+% Fictional example resume. Copy to resumes/main.tex and replace every detail.
+% Keep the section names and the \resume... commands - the parser relies on them.
+\documentclass[letterpaper,10pt]{article}
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjusted Page Margins for Full 1-Page Balance
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1.0in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Standardized Section Formatting
+\titleformat{\section}
+{\vspace{-2pt}\scshape\raggedright\large\bfseries}
+{}{0em}{}
+[\vspace{-2pt}\hrule height 0.6pt \vspace{3pt}]
+
+% Standardized Subheading Commands
+\newcommand{\resumeItem}[1]{
+  \item\small{{#1 \vspace{-2pt}}}
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item[]
+  \begin{tabularx}{\textwidth}[t]{X r}
+    \textbf{\normalsize#1} & \small#2 \\
+    \textit{\small#3} & \textit{\small#4} \\
+  \end{tabularx}\vspace{-4pt}
+}
+
+\newcommand{\resumeProjectHeading}[3]{
+  \vspace{-2pt}\item[]
+  \begin{tabularx}{\textwidth}[t]{X r}
+    \textbf{\normalsize#1} & \small#2 \\
+  \end{tabularx}\vspace{-4pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    {\Large \bfseries Alex Sample} \\[3pt]
+    \small +91 9000012345 $|$ \href{mailto:alex.sample@example.com}{alex.sample@example.com} $|$ \href{https://alexsample.example}{alexsample.example} \\
+    \small \href{https://linkedin.com/in/alex-sample}{linkedin.com/in/alex-sample} $|$ \href{https://github.com/alex-sample}{github.com/alex-sample}
+\end{center}
+\vspace{-8pt}
+
+%---PROFILE SUMMARY---
+\section{Profile Summary}
+\small{MCA candidate specializing in \textbf{Machine Learning, Data Engineering, and Analytics}. Experienced in end-to-end data processing, feature engineering, predictive modeling, and SQL database optimization. Skilled in scikit-learn, PyTorch, statistical analysis, and explainable AI (SHAP) for delivering high-accuracy data-driven solutions.}
+
+\vspace{1pt}
+
+%---EDUCATION---
+\section{Education}
+\begin{itemize}[leftmargin=0in, label={}]
+  \resumeSubheading
+    {Example Institute of Technology}{2024 -- 2026}
+    {Master of Computer Applications — Data Science Major (CGPA: 8.00/10)}{}
+  \resumeSubheading
+    {Example Degree College}{2021 -- 2024}
+    {Bachelor of Computer Applications (CGPA: 7.50/10)}{}
+\end{itemize}
+
+\vspace{-3pt}
+
+%---EXPERIENCE---
+\section{Experience}
+\begin{itemize}[leftmargin=0in, label={}]
+
+  \resumeSubheading
+    {Data Science Intern}{Jan 2026 -- Jul 2026}
+    {Northstar Analytics Pvt Ltd · Onsite}{}
+    \begin{itemize}[leftmargin=0.15in]
+      \resumeItem{Assisted in building and benchmarking \textbf{3 predictive ML models} (XGBoost, Random Forest) for business analytics tasks, improving model baseline accuracy by \textbf{12\%}.}
+      \resumeItem{Performed data cleaning, missing-value imputation, and feature extraction using Python and Pandas on enterprise SQL databases.}
+      \resumeItem{Wrote and optimized SQL scripts to extract training datasets, reducing query runtimes for weekly analytics syncs.}
+      \resumeItem{Designed visualization components and summary dashboards using Power BI and Matplotlib to present predictive model outputs to stakeholders.}
+      \resumeItem{Collaborated in an agile team of 5 engineers to write modular Python scripts and document data pipelines for team use.}
+    \end{itemize}
+
+  \vspace{4pt}
+
+  \resumeSubheading
+    {Data Science Intern}{May 2025 -- Jun 2025}
+    {Bluepeak Labs · Onsite}{}
+    \begin{itemize}[leftmargin=0.15in]
+      \resumeItem{Cleaned and structured \textbf{100K+ raw dataset records}, improving downstream data processing efficiency by \textbf{10\%}.}
+      \resumeItem{Executed exploratory data analysis (EDA) and built \textbf{5+ visualization reports} to highlight key business trends.}
+      \resumeItem{Automated manual reporting workflows with Python and SQL scripts, saving \textbf{4 hours per week} in execution time.}
+      \resumeItem{Enhanced BI dashboard queries, reducing metric load times by \textbf{8\%}.}
+    \end{itemize}
+
+\end{itemize}
+
+\vspace{-3pt}
+
+%---PROJECTS---
+\section{Projects}
+\begin{itemize}[leftmargin=0in, label={}]
+
+  \resumeProjectHeading
+    {House Price Prediction System}{2025}
+    {\href{https://github.com/alex-sample/house-prices}{[GitHub]}}
+    \begin{itemize}[leftmargin=0.15in]
+      \resumeItem{Built a real-time valuation model using scikit-learn ML pipelines served via FastAPI, achieving an \textbf{$R^2$ score of 0.80}.}
+      \resumeItem{Designed parameter-filtered evaluation pipelines connected to PostgreSQL, improving data filter validation accuracy by \textbf{10\%}.}
+      \resumeItem{\textbf{Stack:} Python, scikit-learn, FastAPI, PostgreSQL, Pandas.}
+    \end{itemize}
+
+  \vspace{4pt}
+
+  \resumeProjectHeading
+    {Explainable Anomaly Detector}{2025}
+    {\href{https://github.com/alex-sample/anomaly-detector}{[GitHub]}}
+    \begin{itemize}[leftmargin=0.15in]
+      \resumeItem{Developed a CatBoost classification model yielding \textbf{95.0\% accuracy} and \textbf{93.0\% F1-score} on imbalanced datasets.}
+      \resumeItem{Integrated \textbf{SHAP explainable AI frameworks} to generate feature importance summaries, isolating key drivers behind anomaly alerts.}
+      \resumeItem{\textbf{Stack:} CatBoost, scikit-learn, SHAP, PyTorch, Python.}
+    \end{itemize}
+
+\end{itemize}
+
+\vspace{-3pt}
+
+%---SKILLS---
+\section{Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+  \small{\item{
+    \textbf{Languages:} Python, SQL, C++, Bash \\
+    \textbf{Data Analytics:} Pandas, NumPy, Power BI, Matplotlib, Seaborn \\
+    \textbf{Machine Learning \& AI:} scikit-learn, PyTorch, CatBoost, XGBoost, SHAP \\
+    \textbf{Data Engineering \& Tools:} PostgreSQL, Redis, Kafka, Spark (basics), Docker, Git, FastAPI
+  }}
+\end{itemize}
+
+\vspace{-3pt}
+
+%---CERTIFICATIONS & ACHIEVEMENTS---
+\section{Certifications \& Achievements}
+\begin{itemize}[leftmargin=0.15in]
+  \small{\item \textbf{Python for Data Science, AI and Development} — IBM (90.00\%)}
+  \small{\item \textbf{Manipulating Data with SQL} — Coursera (85.00\%)}
+  \small{\item \textbf{Academic Merit Award} — Example Degree College}
+\end{itemize}
+
+\end{document}
