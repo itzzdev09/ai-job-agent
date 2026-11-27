@@ -54,6 +54,7 @@ daily_goals:
   warn_below: 15
   outreach_hard_ceiling: 40    # never exceed - protects your sender reputation
   min_seconds_between_emails: 90
+  follow_up_after_days: 5      # one follow-up if unanswered; 0 turns it off
 
 # Typed into application forms. REPLACE EVERY VALUE. No passwords or ID numbers.
 applicant:

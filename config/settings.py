@@ -100,6 +100,7 @@ class DailyGoalSettings:
     warn_below: int
     outreach_hard_ceiling: int
     min_seconds_between_emails: int
+    follow_up_after_days: int = 5   # 0 disables follow-ups
 
 
 @dataclass(frozen=True)
@@ -393,6 +394,7 @@ def load_settings() -> Settings:
             warn_below=int(goals_raw.get("warn_below", 15)),
             outreach_hard_ceiling=int(goals_raw.get("outreach_hard_ceiling", 40)),
             min_seconds_between_emails=int(goals_raw.get("min_seconds_between_emails", 90)),
+            follow_up_after_days=int(goals_raw.get("follow_up_after_days", 5)),
         ),
         recruiter=RecruiterSettings(
             respect_robots_txt=bool(recruiter_raw.get("respect_robots_txt", True)),
