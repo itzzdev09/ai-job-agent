@@ -1,0 +1,34 @@
+# --- secrets ---
+.env
+.env.*
+!.env.example
+
+# --- your personal data (never commit) ---
+config/config.yaml
+resumes/
+chrome-automation-profile/
+database/*.db
+database/*.db-*
+database/*.bak*
+downloads/
+output/
+logs/
+
+# resumes, trackers, contact lists, wherever they end up
+*.pdf
+*.doc
+*.docx
+*.xlsx
+*.xls
+*.csv
+
+# --- tooling ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/
+graphify-out/
+*.aux
+*.log
+*.out
