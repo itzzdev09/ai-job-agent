@@ -129,3 +129,51 @@ def record_replies(replies: dict[int, str]) -> int:
                 (replied_at, contact_id),
             )
     return len(replies)
+
+
+def check(settings: Settings | None = None) -> int:
+    """Look for new replies and record them. Returns how many contacts answered."""
+    settings = settings or get_settings()
+    if not settings.email_smtp_user or not settings.email_smtp_password:
+        raise SystemExit(
+            "EMAIL_SMTP_USER / EMAIL_SMTP_PASSWORD are not set in .env - cannot "
+            "check for replies."
+        )
+
+    waiting = awaiting_reply()
+    if not waiting:
+        return 0
+
+    mailbox = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=30)
+    try:
+        mailbox.login(settings.email_smtp_user, settings.email_smtp_password)
+        mailbox.select("INBOX", readonly=True)
+        replies = find_replies(mailbox, waiting)
+    finally:
+        try:
+            mailbox.logout()
+        except Exception:
+            logger.debug("IMAP logout failed")
+
+    count = record_replies(replies)
+
+    try:
+        from agents.tracker_agent import refresh
+
+        refresh()
+    except Exception as exc:
+        logger.warning("Could not refresh the tracker (%s)", exc)
+
+    return count
+
+
+def main() -> None:
+    argparse.ArgumentParser(
+        description="Check whether anyone you wrote to has replied.",
+        epilog="Only headers of mail from addresses you contacted are read.",
+    ).parse_args()
+    print(f"\n{check()} new reply(ies).")
+
+
+if __name__ == "__main__":
+    main()
