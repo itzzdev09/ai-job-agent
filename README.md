@@ -208,6 +208,14 @@ npm install -g @anthropic-ai/claude-code
 
 Gmail needs 2-factor authentication and an [App Password](https://myaccount.google.com/apppasswords) in `.env`. Start with a low `daily_goals.outreach`: a personal address that sends many cold emails gets spam-filtered. The built-in ramp (`agents/campaign.py`, `DEFAULT_RAMP`) starts at 22 a day; lower it for a new account.
 
+### Replies and follow-ups
+
+The `followup` stage looks for answers from the addresses you wrote to, reading headers only and ignoring auto-replies. If someone is still silent after `daily_goals.follow_up_after_days` (default 5, `0` turns it off), it drafts one follow-up. Follow-ups are sent like any other draft, are never auto-sent, and drop out of the queue if a reply arrives. `--yes` confirms them along with everything else. A reply from a different address than the one you wrote to is not detected.
+
+### Indeed
+
+Add `apify_indeed` to `job_search.sources`, set `job_search.country` (two-letter code) and put an Apify token in `.env`. Results are for applying by hand.
+
 ### Your own contact list (optional)
 
 Put a workbook at `output\hr_contacts_master.xlsx` with a sheet named `HR Contacts` (columns: name, email, company, title), then:
