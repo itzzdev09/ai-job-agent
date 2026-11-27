@@ -244,7 +244,7 @@ def apply_bounces(bounces: list[Bounce]) -> dict[str, int]:
                   FROM outreach o
                   JOIN contacts c ON c.id = o.contact_id
                  WHERE LOWER(c.email) = ?
-                 ORDER BY o.id DESC LIMIT 1
+                 ORDER BY o.status = 'drafted', o.id DESC LIMIT 1
                 """,
                 (bounce.recipient.lower(),),
             ).fetchone()
