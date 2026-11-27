@@ -377,6 +377,8 @@ def auto_send_eligible(draft: dict, settings: Settings) -> tuple[bool, str]:
         return False, "auto-send is off"
     if draft["channel"] != "email":
         return False, "not an email channel"
+    if draft.get("kind") == "follow_up":
+        return False, "follow-ups are confirmed by hand"
     if not draft.get("email"):
         return False, "no address"
     if draft.get("source") not in rules.allowed_sources:
