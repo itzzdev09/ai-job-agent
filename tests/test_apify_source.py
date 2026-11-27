@@ -14,7 +14,11 @@ from __future__ import annotations
 import pytest
 import requests
 
-from agents.job_sources.apify_source import ApifyLinkedInSource, ApifyNaukriSource
+from agents.job_sources.apify_source import (
+    ApifyIndeedSource,
+    ApifyLinkedInSource,
+    ApifyNaukriSource,
+)
 
 
 class FakeResponse:
@@ -194,3 +198,43 @@ def test_apify_sources_are_skipped_without_a_token():
     names = {source.name for source in build_sources(without_token)}
     assert "apify_linkedin" not in names
     assert "apify_naukri" not in names
+
+
+# ---------- Indeed mapping ----------
+
+INDEED_ITEM = {
+    "key": "5e5dafc2a80c214d",
+    "title": "Data Analyst",
+    "url": "https://www.indeed.com/viewjob?jk=5e5dafc2a80c214d",
+    "employer": {"name": "Acme Corp"},
+    "location": {"city": "Hyderabad", "countryName": "India"},
+    "baseSalary": {"min": 600000, "max": 900000, "currencyCode": "INR", "unitOfWork": "YEAR"},
+    "description": {"html": "<p>Own the <b>dashboards</b>.</p>"},
+}
+
+
+def test_indeed_maps_a_documented_item():
+    session = FakeSession([INDEED_ITEM, {**INDEED_ITEM, "key": "old", "expired": True}])
+    source = ApifyIndeedSource(
+        "token", ["data analyst"], ["Hyderabad"], session=session, country="in"
+    )
+
+    [posting] = source.fetch()
+
+    assert posting.source == "apify_indeed"
+    assert posting.external_id == "5e5dafc2a80c214d"
+    assert posting.company == "Acme Corp"
+    assert posting.location == "Hyderabad, India"
+    assert posting.salary_range == "600000-900000 INR per year"
+    assert posting.description == "Own the dashboards."
+    assert session.calls[0]["json"]["country"] == "in"
+    assert session.calls[0]["json"]["title"] == "data analyst"
+
+
+def test_indeed_tolerates_missing_nested_fields():
+    bare = {"key": "1", "url": "https://www.indeed.com/viewjob?jk=1", "title": "QA"}
+    source = ApifyIndeedSource("token", ["qa"], ["Remote"], session=FakeSession([bare]))
+
+    [posting] = source.fetch()
+
+    assert posting.company == "" and posting.salary_range == ""
