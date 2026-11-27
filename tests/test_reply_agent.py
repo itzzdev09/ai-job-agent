@@ -1,8 +1,16 @@
 """Reply detection: a vacation notice is not an answer, and neither is old mail."""
 
+from datetime import datetime, timezone
 from email.message import Message
 
-from agents.reply_agent import is_auto_reply, replied_after
+from agents.reply_agent import (
+    awaiting_reply,
+    find_replies,
+    is_auto_reply,
+    record_replies,
+    replied_after,
+)
+from database.db import get_connection, init_db
 
 SENT_AT = "2026-11-10T09:00:00+00:00"
 
@@ -46,3 +54,56 @@ class TestRepliedAfter:
     def test_auto_reply_does_not_count(self):
         reply = headers(Date="Wed, 11 Nov 2026 10:00:00 +0000", Subject="Automatic reply")
         assert replied_after(reply, SENT_AT) == ""
+
+
+class FakeMailbox:
+    """Answers every search with one message carrying the given headers."""
+
+    def __init__(self, sender: str):
+        self.sender = sender
+
+    def search(self, _charset, _query):
+        return "OK", [b"1"]
+
+    def fetch(self, _message_id, _parts):
+        raw = f"From: {self.sender}\r\nDate: Wed, 11 Nov 2026 10:00:00 +0000\r\n\r\n"
+        return "OK", [(b"1", raw.encode())]
+
+
+def sent_contact(address: str = "ann@acme.test") -> int:
+    init_db()
+    with get_connection() as conn:
+        contact_id = conn.execute(
+            "INSERT INTO contacts (company, email, source, confidence, discovered_at) "
+            "VALUES ('Acme', ?, 'company_site', 0.9, ?)",
+            (address, SENT_AT),
+        ).lastrowid
+        conn.execute(
+            "INSERT INTO outreach (contact_id, company, channel, body, status, drafted_at, "
+            "sent_at) VALUES (?, 'Acme', 'email', 'hi', 'sent', ?, ?)",
+            (contact_id, SENT_AT, SENT_AT),
+        )
+    return contact_id
+
+
+class TestRecording:
+    NOW = datetime(2026, 11, 12, tzinfo=timezone.utc)
+
+    def test_a_reply_is_found_recorded_and_not_looked_for_again(self):
+        contact_id = sent_contact()
+        waiting = awaiting_reply(self.NOW)
+        replies = find_replies(FakeMailbox("Ann <ann@acme.test>"), waiting)
+
+        assert record_replies(replies) == 1
+        assert list(replies) == [contact_id]
+        assert awaiting_reply(self.NOW) == {}
+
+    def test_a_lookalike_sender_is_ignored(self):
+        sent_contact()
+        mailbox = FakeMailbox("joann@acme.test")
+        assert find_replies(mailbox, awaiting_reply(self.NOW)) == {}
+
+    def test_an_address_with_r_in_it_is_still_searched(self):
+        sent_contact("rahul@acme.test")
+        mailbox = FakeMailbox("rahul@acme.test")
+        assert find_replies(mailbox, awaiting_reply(self.NOW))
