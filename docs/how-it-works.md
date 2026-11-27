@@ -55,6 +55,8 @@ Auto-send (off by default) additionally requires an address the contact publishe
 - `list_hygiene` scores risk, remembers domains that bounced and holds risky rows.
 - `verify_agent` checks DNS, and optionally mailboxes through SMTP or an API.
 - `campaign` halts sending when the bounce rate is too high.
+- `reply_agent` marks who answered, from message headers only.
+- `followup_agent` drafts one follow-up for those still silent.
 - A second email account can optionally send a neutral "is this address live" ping to risky sources before real outreach.
 
 ## 8. Tracking
