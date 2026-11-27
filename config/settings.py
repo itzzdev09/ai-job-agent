@@ -77,6 +77,7 @@ class JobSearchSettings:
     sources: list[str]
     ats_companies: dict[str, list[str]]
     browser_search: BrowserSearchSettings
+    country: str = "in"   # ISO 3166-1 alpha-2, for boards that need one
 
 
 @dataclass(frozen=True)
@@ -369,6 +370,7 @@ def load_settings() -> Settings:
             max_years_required=int(job_search_raw.get("max_years_required", 2)),
             remote_preference=str(job_search_raw.get("remote_preference", "any")),
             sources=list(job_search_raw.get("sources", [])),
+            country=str(job_search_raw.get("country", "in")).strip().lower(),
             ats_companies={
                 platform: list(companies)
                 for platform, companies in (job_search_raw.get("ats_companies") or {}).items()

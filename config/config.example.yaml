@@ -309,6 +309,7 @@ job_search:
   experience_level: "fresher"  # fresher | entry | mid | senior
   max_years_required: 2
   remote_preference: "any"     # any | remote | hybrid | onsite
+  country: "in"                # two-letter code, used by apify_indeed
 
   sources:
     - greenhouse          # public JSON APIs - no login
