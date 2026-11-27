@@ -155,7 +155,8 @@ def eligible_ats_jobs(
         """
         SELECT id, title, company, url, description FROM jobs
          WHERE source NOT IN (
-             'naukri', 'apify_naukri', 'linkedin', 'apify_linkedin', 'apify_glassdoor'
+             'naukri', 'apify_naukri', 'linkedin', 'apify_linkedin', 'apify_glassdoor',
+             'apify_indeed'
          )
            AND id NOT IN (SELECT job_id FROM applications)
            AND url != ''
