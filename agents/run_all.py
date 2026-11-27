@@ -36,7 +36,7 @@ from database.db import get_connection, init_db
 
 logger = get_logger(__name__)
 
-STAGE_NAMES = ("resume", "discover", "apply", "posts", "contacts", "hygiene", "draft", "send")
+STAGE_NAMES = ("resume", "discover", "apply", "posts", "contacts", "hygiene", "followup", "draft", "send")
 
 
 @dataclass
@@ -183,6 +183,21 @@ def stage_hygiene(settings: Settings) -> tuple[int, str]:
     return read + result.retired, f"{detail}; {result.held} held, {result.retired} retired"
 
 
+def stage_followup(settings: Settings, limit: int) -> tuple[int, str]:
+    """
+    Read new replies, then draft follow-ups to those still silent.
+
+    If the reply check fails the stage fails with it, on purpose: chasing someone
+    who may already have answered is worse than waiting a day.
+    """
+    from .followup_agent import draft_follow_ups
+    from .reply_agent import check
+
+    replies = check(settings)
+    drafted = draft_follow_ups(settings, limit)
+    return len(drafted), f"{replies} new reply(ies); follow-ups ready for review"
+
+
 def stage_draft(settings: Settings, limit: int) -> tuple[int, str]:
     """Write outreach for contacts that don't have a message yet."""
     from .outreach_agent import draft_all
@@ -242,6 +257,9 @@ def run(
 
     if "hygiene" in stages:
         run_stage(report, "hygiene", lambda: stage_hygiene(settings))
+
+    if "followup" in stages:
+        run_stage(report, "followup", lambda: stage_followup(settings, draft_limit))
 
     if "draft" in stages:
         run_stage(report, "draft", lambda: stage_draft(settings, draft_limit))

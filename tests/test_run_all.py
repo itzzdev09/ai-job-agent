@@ -37,6 +37,7 @@ def stubbed_stages(monkeypatch):
     monkeypatch.setattr("agents.run_all.stage_posts", make("posts", 3))
     monkeypatch.setattr("agents.run_all.stage_contacts", make("contacts", 4))
     monkeypatch.setattr("agents.run_all.stage_hygiene", make("hygiene", 1))
+    monkeypatch.setattr("agents.run_all.stage_followup", make("followup", 1))
     monkeypatch.setattr("agents.run_all.stage_draft", make("draft", 2))
     monkeypatch.setattr("agents.run_all.stage_send", make("send", 1))
     return calls
