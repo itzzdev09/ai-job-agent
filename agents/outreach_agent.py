@@ -1103,9 +1103,10 @@ def handle_send_failure(email: str, contact_id: int, error: str) -> int | None:
 
 def load_drafts(company: str | None = None, limit: int = 50) -> list[dict]:
     """
-    Unsent real-outreach drafts, oldest first, with their contact details.
+    Unsent outreach and follow-up drafts, oldest first, with their contact
+    details. Anyone who has since replied is left out.
 
-    Explicitly kind='outreach': a verification ping is also a 'drafted' row
+    Verification pings are excluded: a verification ping is also a 'drafted' row
     in this table, and without this filter one left unsent between
     draft_verification_batch and send_verification_pings would be picked up
     here too - sent through send_drafts' auto-send / attachment-recovery
@@ -1114,10 +1115,13 @@ def load_drafts(company: str | None = None, limit: int = 50) -> list[dict]:
     init_db()
     query = """
         SELECT o.id, o.company, o.channel, o.subject, o.body, o.resume_pdf, o.sender,
+               o.kind,
                c.id AS contact_id, c.email, c.name, c.profile_url, c.confidence, c.source,
                c.verified, c.risk_score, c.retired_reason
         FROM outreach o JOIN contacts c ON c.id = o.contact_id
-        WHERE o.status = 'drafted' AND o.kind = 'outreach'
+        WHERE o.status = 'drafted' AND o.kind IN ('outreach', 'follow_up')
+          AND NOT EXISTS (SELECT 1 FROM outreach r
+                           WHERE r.contact_id = o.contact_id AND r.replied_at IS NOT NULL)
     """
     params: list = []
     if company:
