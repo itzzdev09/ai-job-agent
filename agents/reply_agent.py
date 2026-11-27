@@ -116,3 +116,16 @@ def find_replies(mailbox, waiting: dict[str, tuple[int, str]]) -> dict[int, str]
                 found[contact_id] = replied_at
                 break
     return found
+
+
+def record_replies(replies: dict[int, str]) -> int:
+    """Stamp every sent message to a contact who answered. Returns contacts marked."""
+    init_db()
+    with get_connection() as conn:
+        for contact_id, replied_at in replies.items():
+            conn.execute(
+                "UPDATE outreach SET replied_at = ? "
+                "WHERE contact_id = ? AND status = 'sent'",
+                (replied_at, contact_id),
+            )
+    return len(replies)
