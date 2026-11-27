@@ -315,13 +315,13 @@ job_search:
     - greenhouse          # public JSON APIs - no login
     - lever
     - ashby
-    - indeed              # no connector yet
     - wellfound           # no connector yet
     - naukri              # reads through your logged-in Chrome
     # - linkedin          # same, slower
     - apify_linkedin      # hosted, paid; skipped without APIFY_API_TOKEN
     - apify_naukri
     - apify_glassdoor
+    - apify_indeed
 
   # Board tokens, e.g. boards.greenhouse.io/<token>. These APIs cannot search
   # across companies, so add every company you care about.
