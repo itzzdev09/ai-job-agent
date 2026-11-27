@@ -26,6 +26,7 @@ from database.db import get_connection, init_db
 
 from .job_sources import (
     ApifyGlassdoorSource,
+    ApifyIndeedSource,
     ApifyLinkedInSource,
     ApifyNaukriSource,
     AshbySource,
@@ -112,6 +113,7 @@ APIFY_SOURCE_CLASSES: dict[str, type[JobSource]] = {
     "apify_linkedin": ApifyLinkedInSource,
     "apify_naukri": ApifyNaukriSource,
     "apify_glassdoor": ApifyGlassdoorSource,
+    "apify_indeed": ApifyIndeedSource,
 }
 
 
@@ -150,13 +152,17 @@ def build_sources(settings: Settings, use_browser: bool = True) -> list[JobSourc
                     browser_config.roles,
                     browser_config.locations,
                     browser_config.max_results_per_query,
+                    **(
+                        {"country": settings.job_search.country}
+                        if apify_class is ApifyIndeedSource else {}
+                    ),
                 )
             )
             continue
 
         browser_class = BROWSER_SOURCE_CLASSES.get(name)
         if browser_class is None:
-            # Indeed and Wellfound are still unimplemented - see the README.
+            # Wellfound is still unimplemented - see the README.
             continue
         if not use_browser or not browser_config.enabled:
             logger.info("%s: browser sources disabled for this run, skipping", name)
