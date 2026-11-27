@@ -174,7 +174,7 @@ def load_outreach(conn: sqlite3.Connection) -> list[tuple]:
                c.source, c.confidence
           FROM outreach o
           JOIN contacts c ON c.id = o.contact_id
-         WHERE o.kind = 'outreach'
+         WHERE o.kind != 'verification'
          ORDER BY o.id DESC
     """
     rows = []
