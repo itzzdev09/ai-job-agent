@@ -85,6 +85,26 @@ def is_blocked_page(page_text: str) -> bool:
     return any(marker in lowered for marker in BLOCKED_MARKERS)
 
 
+def layout_warning(searches: int, cards: int, postings: int) -> str:
+    """
+    Why a whole run produced nothing, or "" if it didn't.
+
+    One empty search is normal. Every search empty means the site has changed,
+    and without saying so that looks exactly like a quiet day.
+    """
+    if not searches or postings:
+        return ""
+    if not cards:
+        return (
+            f"no job cards on any of {searches} search(es) - the page layout has "
+            "probably changed and the selectors need updating"
+        )
+    return (
+        f"found {cards} card(s) but could not read a title and company from any - "
+        "the card layout has probably changed"
+    )
+
+
 def clean_lines(lines: list[str]) -> list[str]:
     """Drop badges, repeats, and empty lines from a card's text."""
     cleaned: list[str] = []
